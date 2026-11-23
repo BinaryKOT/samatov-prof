@@ -2,19 +2,16 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Requests\Auth\RegisterRequest;
 use Illuminate\Http\Request;
 use App\Models\User;
-use Illuminate\Validation\Rules\Password;
 use App\Http\Controllers\Controller;
 
 class RegisterUserController extends Controller
 {
-    public function store(Request $request)
+    public function store(RegisterRequest $request)
     {
-        $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', Password::defaults()],
-        ]);
+        $request->validated();
 
         User::create([
             'email' => $request->email,
