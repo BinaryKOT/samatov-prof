@@ -11,3 +11,5 @@ Route::get('/user', function (Request $request) {
 
 Route::post('/register', [RegisterUserController::class, 'store']);
 Route::post('/auth', [AuthController::class, 'store']);
+
+Route::post('/recipes', [AuthController::class, 'index']);
