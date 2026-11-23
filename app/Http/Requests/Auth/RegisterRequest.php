@@ -5,7 +5,6 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Validation\Rules\Password;
 use App\Models\User;
 use Illuminate\Contracts\Validation\Validator;
 use App\Rules\ValidPassword;
