@@ -11,12 +11,9 @@ class RegisterUserController extends Controller
 {
     public function store(RegisterRequest $request)
     {
-        $request->validated();
+        $attributes = $request->validated();
 
-        User::create([
-            'email' => $request->email,
-            'password' => $request->password,
-        ]);
+        User::create($attributes);
 
         return response(['success' => true], 200);
     }
