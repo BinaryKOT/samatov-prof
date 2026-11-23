@@ -36,9 +36,9 @@ class RegisterRequest extends FormRequest
     {
         throw new HttpResponseException(
             response()->json([
-                    'message' => 'Invalid fields',
-                    'errors' => $validator->errors()
-                ], 422)
+                'message' => 'Invalid fields',
+                'errors' => $validator->errors()
+            ], 422)
         );
     }
 }
