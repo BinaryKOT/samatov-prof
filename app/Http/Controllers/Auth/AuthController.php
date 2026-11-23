@@ -7,11 +7,11 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function store(LoginRequest $request) {
+    public function store(LoginRequest $request)
+    {
         $request->validated();
 
         $user = User::where('email', $request->email)->first();
@@ -20,7 +20,7 @@ class AuthController extends Controller
             throw new HttpResponseException(
                 response()->json([
                     'message' => 'Invalid data',
-                    'errors' => ['email' => 'Invalid credentials'] 
+                    'errors' => ['email' => 'Invalid credentials']
                 ], 422)
             );
         }
