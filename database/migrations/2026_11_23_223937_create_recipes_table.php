@@ -13,7 +13,14 @@ return new class extends Migration
     {
         Schema::create('recipes', function (Blueprint $table) {
             $table->id();
+            $table->string('title', 20);
+            $table->string('description', 250);
+            $table->integer('duration');
+            $table->enum('difficulty', ['easy', 'normal', 'hard']);
+            $table->decimal('price');
             $table->timestamps();
+
+            $table->softDeletes();
         });
     }
 
