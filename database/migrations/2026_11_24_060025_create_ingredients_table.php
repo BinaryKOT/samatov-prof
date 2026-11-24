@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('ingredients', function (Blueprint $table) {
             $table->id();
             $table->string('title', 20);
-            $table->enum('unit', ['pcs', 'l', 'kg', 'mg', 'tbs']);
+            $table->enum('unit', ['pcs', 'kg', 'l', 'mg', 'tbs']);
             $table->timestamps();
         });
     }
