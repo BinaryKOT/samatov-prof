@@ -18,9 +18,11 @@ return new class extends Migration
             $table->integer('duration');
             $table->enum('difficulty', ['easy', 'normal', 'hard']);
             $table->decimal('price');
+            $table->unsignedBigInteger('category_id');
             $table->timestamps();
 
             $table->softDeletes();
+            $table->foreign('category_id', 'recipe_category_fk')->on('categories')->references('id');
         });
     }
 
