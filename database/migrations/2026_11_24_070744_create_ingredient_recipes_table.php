@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('ingredient_recipes', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('recipe_id');
+            $table->unsignedBigInteger('ingredient_id');
             $table->timestamps();
+
+            $table->foreign('recipe_id', 'ingredient_recipe_recipe_fk')->on('recipes')->references('id');
+            $table->foreign('recipe_id', 'ingredient_recipe_ingredient_fk')->on('ingredients')->references('id');
         });
     }
 
