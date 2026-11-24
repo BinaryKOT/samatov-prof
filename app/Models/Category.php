@@ -8,6 +8,6 @@ class Category extends Model
 {
     public function recipes()
     {
-        return $this->hasMany(Recipe::class, 'recipe_id', 'id');
+        return $this->hasMany(Recipe::class, 'category_id', 'id');
     }
 }
