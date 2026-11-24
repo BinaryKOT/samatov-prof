@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
+    protected $guarded = false;    
+
     public function store(Request $request)
     {
         $attributes = $request->validate([
