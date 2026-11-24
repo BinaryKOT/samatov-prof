@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RecipeDifficult;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +17,7 @@ return new class extends Migration
             $table->string('title', 20);
             $table->string('description', 250);
             $table->integer('duration');
-            $table->enum('difficulty', ['easy', 'normal', 'hard']);
+            $table->enum('difficulty', RecipeDifficult::cases());
             $table->decimal('price');
             $table->unsignedBigInteger('category_id');
             $table->timestamps();
