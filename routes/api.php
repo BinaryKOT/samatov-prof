@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\RegisterUserController;
+use App\Http\Controllers\IngredientController;
 use App\Http\Controllers\RecipeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -14,3 +15,4 @@ Route::post('/register', [RegisterUserController::class, 'store']);
 Route::post('/auth', [AuthController::class, 'store']);
 
 Route::get('/recipes', [RecipeController::class, 'index']);
+Route::post('/ingredients', [IngredientController::class, 'store']);

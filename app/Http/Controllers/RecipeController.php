@@ -11,8 +11,6 @@ class RecipeController extends Controller
 {
     public function index()
     {
-        $ingredient = Ingredient::find(2);
-        $recipe = Recipe::find(2);
-        dd($recipe->ingredients);
+        //
     }
 }
