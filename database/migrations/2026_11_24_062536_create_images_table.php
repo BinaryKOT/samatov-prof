@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('images', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('recipe_id');
-            $table->text('path'); // исправить это поле
+            $table->text('path');
             $table->timestamps();
 
             $table->foreign('recipe_id', 'image_recipe_fk')->on('recipes')->references('id');

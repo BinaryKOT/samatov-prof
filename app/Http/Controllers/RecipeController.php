@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\RecipeDifficult;
 use App\Models\Ingredient;
+use DB;
+use Exception;
 use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\Recipe;
@@ -36,36 +38,45 @@ class RecipeController extends Controller
             'instructions.*.description' => ['required', 'string', 'max:255'],
         ]);
 
-        $images = $attributes['images'];
-        unset($attributes['images']);
+        try {
+            DB::beginTransaction();
 
-        $ingredients = $attributes['ingredients'];
-        unset($attributes['ingredients']);
+            $images = $attributes['images'];
 
-        $instructions = $attributes['instructions'];
-        unset($attributes['instructions']);
+            $ingredients = $attributes['ingredients']; // Создание ингредиента прям внутри этого запроса нужно?
 
-        $recipe = Recipe::create($attributes);
+            $instructions = $attributes['instructions'];
+            unset(
+                $attributes['images'],
+                $attributes['ingredients'],
+                $attributes['instructions']
+            );
 
-        foreach ($images as $image) {
-            $path = $image->store("recipes/{$recipe->id}", 'public');
+            $recipe = Recipe::create($attributes);
 
-            $recipe->images()->create([
-                'path' => $path
-            ]);
+            foreach ($images as $image) {
+                $path = $image->store("recipes/{$recipe->id}", 'public');
+
+                $recipe->images()->create([
+                    'path' => $path
+                ]);
+            }
+
+            $ingredientsData = [];
+            foreach ($ingredients as $ingredient) {
+                $ingredientsData[$ingredient['id']] = ['quantity' => $ingredient['quantity']];
+            }
+
+            $recipe->ingredients()->attach($ingredientsData);
+
+            $recipe->instructions()->createMany($instructions);
+
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
         }
-
-        $ingredientsData = [];
-        foreach ($ingredients as $ingredient) {
-            $ingredientsData[$ingredient['id']] = ['quantity' => $ingredient['quantity']];
-        }
-
-        $recipe->ingredients()->attach($ingredientsData);
-
-        $recipe->instructions()->createMany($instructions);
 
         return response()->json([
-            'message' => 'Recipe created',
             'recipe' => $recipe
         ], 201);
     }
