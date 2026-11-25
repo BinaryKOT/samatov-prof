@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('recipe_id');
             $table->unsignedBigInteger('ingredient_id');
+            $table->integer('quantity');
             $table->timestamps();
 
             $table->foreign('recipe_id', 'ingredient_recipe_recipe_fk')->on('recipes')->references('id');
