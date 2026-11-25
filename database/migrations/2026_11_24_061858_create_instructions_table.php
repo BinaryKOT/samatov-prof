@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('instructions', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('recipe_id');
-            $table->string('title', 40);
+            $table->string('title');
             $table->string('description');
             $table->timestamps();
 
