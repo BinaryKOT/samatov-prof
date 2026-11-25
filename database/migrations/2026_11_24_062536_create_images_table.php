@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('recipe_id');
             $table->text('path');
+            $table->boolean('default_image');
             $table->timestamps();
 
             $table->foreign('recipe_id', 'image_recipe_fk')->on('recipes')->references('id');

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->string('description');
-            $table->integer('duration');
+            $table->integer('cooking_time');
             $table->enum('difficulty', RecipeDifficult::cases());
             $table->decimal('price')->nullable();
             $table->unsignedBigInteger('category_id');
