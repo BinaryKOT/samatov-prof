@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class IngredientRecipe extends Model
 {
-    //
+    protected $guarded = false;
 }
