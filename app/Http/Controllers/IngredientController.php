@@ -12,7 +12,7 @@ class IngredientController extends Controller
     public function store(Request $request)
     {   
         $attributes = $request->validate([
-            'title' => ['required'],
+            'title' => ['required', 'string'],
             'unit' => ['required', Rule::enum(IngredientUnit::class)],
         ]);
 
