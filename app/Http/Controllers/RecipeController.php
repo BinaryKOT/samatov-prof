@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\RecipeDifficult;
 use App\Http\Requests\RecipeRequest;
+use App\Http\Resources\RecipeDetailResource;
 use App\Http\Resources\RecipeResource;
 use App\Models\Ingredient;
 use DB;
@@ -37,6 +38,12 @@ class RecipeController extends Controller
             'total' => $recipes->total()
         ]);
     }
+
+    public function show(Recipe $recipe)
+    {
+        return new RecipeDetailResource($recipe);
+    }
+
     public function store(RecipeRequest $request)
     {
         $attributes = $request->validated();

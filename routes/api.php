@@ -17,6 +17,7 @@ Route::post('/register', [RegisterUserController::class, 'store']);
 Route::post('/auth', [AuthController::class, 'store']);
 
 Route::get('/recipes', [RecipeController::class, 'index']);
+Route::get('/recipes/{recipe}', [RecipeController::class, 'show']);
 Route::post('/recipes', [RecipeController::class, 'store']);
 Route::post('/ingredients', [IngredientController::class, 'store']);
 Route::post('/categories', [CategoryController::class, 'store']);
