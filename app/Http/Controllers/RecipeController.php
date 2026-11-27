@@ -39,8 +39,16 @@ class RecipeController extends Controller
         ]);
     }
 
-    public function show(Recipe $recipe)
+    public function show($id)
     {
+        $recipe = Recipe::find($id);
+        
+        if (!$recipe) {
+            return response()->json([
+                'message' => 'Recipe not found',
+            ], 404);
+        }
+
         return new RecipeDetailResource($recipe);
     }
 
