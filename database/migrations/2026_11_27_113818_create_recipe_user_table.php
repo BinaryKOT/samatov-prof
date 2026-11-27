@@ -12,13 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('recipe_user', function (Blueprint $table) {
-            $table->id();
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('recipe_id');
-            $table->timestamps();
 
             $table->foreign('user_id', 'recipe_user_user_fk')->on('users')->references('id');
             $table->foreign('recipe_id', 'recipe_user_recipe_fk')->on('recipes')->references('id');
+
+            $table->primary(['user_id', 'recipe_id']);
         });
     }
 
