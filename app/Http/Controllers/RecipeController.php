@@ -4,48 +4,41 @@ namespace App\Http\Controllers;
 
 use App\Enums\RecipeDifficult;
 use App\Http\Requests\RecipeRequest;
+use App\Http\Resources\RecipeResource;
 use App\Models\Ingredient;
 use DB;
 use Exception;
 use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\Recipe;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 
 class RecipeController extends Controller
 {
     public function index() {
-        $recipes = Recipe::paginate();
+        $recipes = Recipe::query()->with(['category', 'defaultImage'])->paginate();
 
-        return response($recipes);
+        return response()->json([
+            'current_page' => $recipes->currentPage(),
+            'data' => RecipeResource::collection(
+                $recipes->getCollection()
+            )->resolve(),
+            'first_page_url' => $recipes->url(1),
+            'from' => $recipes->firstItem(),
+            'last_page' => $recipes->lastPage(),
+            'last_page_url' => $recipes->url($recipes->lastPage()),
+            'next_page_url' => $recipes->nextPageUrl(),
+            'path' => $recipes->path(),
+            'per_page' => $recipes->perPage(),
+            'prev_page_url' => $recipes->previousPageUrl(),
+            'to' => $recipes->lastItem(),
+            'total' => $recipes->total()
+        ]);
     }
     public function store(RecipeRequest $request)
     {
-        // $attributes = $request->validate([
-        //     'title' => ['required', 'string', 'max:20'],
-        //     'description' => ['required', 'string', 'min:50', 'max:250'],
-        //     'cooking_time' => ['required', 'integer'],
-        //     'difficulty' => ['required', Rule::enum(RecipeDifficult::class)],
-        //     'category_id' => ['required', 'exists:categories,id'], // возможно здесь надо сделать unset
-        //     'price' => ['gt:100'],
-
-        //     'images' => ['required', 'array', 'min:2'],
-        //     'images.*' => [
-        //         File::image()->max('2mb')->dimensions(Rule::dimensions()->minHeight(500)->minWidth(500))
-        //     ],
-
-        //     'default_image' => ['required', 'integer', 'min:0', 'max'],
-
-        //     'ingredients' => ['required', 'array', 'min:1'],
-        //     'ingredients.*.id' => ['required', 'exists:ingredients,id'],
-        //     'ingredients.*.quantity' => ['required'],
-
-        //     'instructions' => ['required', 'array', 'min:1'],
-        //     'instructions.*.title' => ['required', 'string', 'max:40'],
-        //     'instructions.*.description' => ['required', 'string', 'max:255'],
-        // ]);
-
         $attributes = $request->validated();
 
         try {
@@ -68,10 +61,12 @@ class RecipeController extends Controller
             $recipe = Recipe::create($attributes);
 
             foreach ($images as $index => $image) {
-                $path = $image->store("recipes/{$recipe->id}", 'public');
+                $originalPath = $image->store("recipes/{$recipe->id}", 'public');
+                $thumbnailPath = Image::fromUpload($image)->resize(350, 200)->toWebp()->store("recipes/{$recipe->id}", 'public');
 
                 $recipe->images()->create([
-                    'path' => $path,
+                    'original_path' => '/storage/' . $originalPath,
+                    'thumbnail_path' => '/storage/' . $thumbnailPath,
                     'default_image' => $index == $defaultImage,
                 ]);
             }

@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('images', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('recipe_id');
-            $table->text('path');
+            $table->text('original_path');
+            $table->text('thumbnail_path');
             $table->boolean('default_image');
             $table->timestamps();
 

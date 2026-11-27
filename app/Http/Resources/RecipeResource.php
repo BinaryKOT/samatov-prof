@@ -14,6 +14,20 @@ class RecipeResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'description' => $this->description,
+            'cooking_time' => $this->cooking_time,
+            'difficulty' => $this->difficulty,
+            'price' => $this->price,
+            'category' => [
+                'id' => $this->category->id,
+                'title' => $this->category->title,
+            ],
+            'default_image' => $this->defaultImage->thumbnail_path,
+            'formatted_time' => $this->formatted_time,
+            'created_at' => $this->created_at,
+        ];
     }
 }
