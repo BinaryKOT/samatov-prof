@@ -19,7 +19,7 @@ return new class extends Migration
             $table->boolean('default_image');
             $table->timestamps();
 
-            $table->foreign('recipe_id', 'image_recipe_fk')->on('recipes')->references('id');
+            $table->foreign('recipe_id', 'image_recipe_fk')->on('recipes')->references('id')->cascadeOnDelete();
         });
     }
 

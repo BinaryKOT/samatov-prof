@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('description');
             $table->timestamps();
 
-            $table->foreign('recipe_id', 'instruction_recipe_fk')->on('recipes')->references('id');
+            $table->foreign('recipe_id', 'instruction_recipe_fk')->on('recipes')->references('id')->cascadeOnDelete();
         });
     }
 

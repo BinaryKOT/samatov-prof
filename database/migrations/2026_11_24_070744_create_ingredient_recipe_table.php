@@ -18,8 +18,8 @@ return new class extends Migration
             $table->integer('quantity');
             $table->timestamps();
 
-            $table->foreign('recipe_id', 'ingredient_recipe_recipe_fk')->on('recipes')->references('id');
-            $table->foreign('ingredient_id', 'ingredient_recipe_ingredient_fk')->on('ingredients')->references('id');
+            $table->foreign('recipe_id', 'ingredient_recipe_recipe_fk')->on('recipes')->references('id')->cascadeOnDelete();
+            $table->foreign('ingredient_id', 'ingredient_recipe_ingredient_fk')->on('ingredients')->references('id')->cascadeOnDelete();
         });
     }
 

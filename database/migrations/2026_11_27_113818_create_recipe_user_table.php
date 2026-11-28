@@ -15,8 +15,8 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('recipe_id');
 
-            $table->foreign('user_id', 'recipe_user_user_fk')->on('users')->references('id');
-            $table->foreign('recipe_id', 'recipe_user_recipe_fk')->on('recipes')->references('id');
+            $table->foreign('user_id', 'recipe_user_user_fk')->on('users')->references('id')->cascadeOnDelete();
+            $table->foreign('recipe_id', 'recipe_user_recipe_fk')->on('recipes')->references('id')->cascadeOnDelete();
 
             $table->primary(['user_id', 'recipe_id']);
         });
