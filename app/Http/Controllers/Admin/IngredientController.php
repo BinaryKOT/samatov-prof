@@ -18,4 +18,28 @@ class IngredientController extends Controller
 
         Ingredient::create($attributes);
     }
+
+    public function delete(Ingredient $ingredient)
+    {
+        $ingredient->delete();
+    }
+
+    public function index()
+    {
+        $ingredients = Ingredient::all();
+
+        return response()->json([
+            'data' => $ingredients
+        ]);
+    }
+
+    public function update(Ingredient $ingredient, Request $request)
+    {
+        $attributes = $request->validate([
+            'title' => ['required', 'string'],
+            'unit' => ['required', Rule::enum(IngredientUnit::class)],
+        ]);
+
+        $ingredient->update($attributes);
+    }
 }
