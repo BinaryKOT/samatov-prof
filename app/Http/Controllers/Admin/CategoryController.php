@@ -15,4 +15,27 @@ class CategoryController extends Controller
 
         Category::create($attributes);
     }
+
+    public function delete(Category $category)
+    {
+        $category->delete();
+    }
+
+    public function index()
+    {
+        $categories = Category::all();
+
+        return response()->json([
+            'data' => $categories
+        ]);
+    }
+
+    public function update(Category $category, Request $request)
+    {
+        $attributes = $request->validate([
+            'title' => ['required', 'string'],
+        ]);
+
+        $category->update($attributes);
+    }
 }
