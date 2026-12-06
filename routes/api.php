@@ -16,3 +16,5 @@ Route::post('/auth', [AuthController::class, 'store']);
 Route::get('/recipes', [RecipeController::class, 'index']);
 Route::get('/recipes/{id}', [RecipeController::class, 'show']);
 Route::post('/favorites', [FavoriteController::class, 'store']);
+Route::get('/favorites', [FavoriteController::class, 'index']);
+Route::delete('/favorites/{id}', [FavoriteController::class, 'delete']);

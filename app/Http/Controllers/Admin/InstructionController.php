@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use App\Models\Instruction;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 
 class InstructionController extends Controller
 {
@@ -11,7 +12,7 @@ class InstructionController extends Controller
     {
         $attributes = $request->validate([
             'title' => ['required', 'string', 'max:40'],
-            'description' => ['required', , 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:255'],
         ]);
 
         Instruction::create($attributes);

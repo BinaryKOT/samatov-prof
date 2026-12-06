@@ -6,7 +6,6 @@ use App\Http\Requests\FavoriteRequest;
 use App\Models\User;
 use Exception;
 use Illuminate\Database\QueryException;
-use Illuminate\Http\Request;
 
 class FavoriteController extends Controller
 {
@@ -29,4 +28,41 @@ class FavoriteController extends Controller
         }
     }
 
+    public function delete(FavoriteRequest $request, $id) 
+    {
+        $request->validated();
+        try {
+            $user = User::find($request['user_id']);
+
+            $user->favoriteRecipes()->detach($id);
+
+            return response()->json([
+                'message' => 'Recipe removed from favorites',
+            ], 200);
+
+        } catch (Exception $exception) {
+            return response()->json([
+                'message' => 'Favorite not found',
+            ], 404);
+        }
+    }
+
+    public function index(FavoriteRequest $request) 
+    {
+        $request->validated();
+        try {
+            $user = User::find($request['user_id']);
+
+            $favoriteRecipes = $user->favoriteRecipes()->get();
+
+            return response()->json([
+                'data' => $favoriteRecipes,
+            ], 200);
+
+        } catch (Exception $exception) {
+            return response()->json([
+                'message' => 'Favorites not found',
+            ], 404);
+        }
+    }
 }

@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('ingredients', function (Blueprint $table) {
             $table->id();
-            $table->string('title', 20);
+            $table->string('title')->unique();
             $table->enum('unit', IngredientUnit::cases());
             $table->timestamps();
         });

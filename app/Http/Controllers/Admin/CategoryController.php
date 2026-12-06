@@ -1,16 +1,17 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 
 class CategoryController extends Controller
 {
     public function store(Request $request)
     {
         $attributes = $request->validate([
-            'title' => ['required', 'string'],
+            'title' => ['required', 'string', 'max:40'],
         ]);
 
         Category::create($attributes);

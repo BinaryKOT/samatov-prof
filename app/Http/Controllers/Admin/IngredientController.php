@@ -1,18 +1,19 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use App\Enums\IngredientUnit;
 use Illuminate\Http\Request;
 use App\Models\Ingredient;
 use Illuminate\Validation\Rule;
+use App\Http\Controllers\Controller;
 
 class IngredientController extends Controller
 {
     public function store(Request $request)
     {   
         $attributes = $request->validate([
-            'title' => ['required', 'string'],
+            'title' => ['required', 'string', 'max:20'],
             'unit' => ['required', Rule::enum(IngredientUnit::class)],
         ]);
 
