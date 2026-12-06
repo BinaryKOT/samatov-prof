@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\RecipeRequest;
+use App\Http\Requests\RecipeUpdateRequest;
 use App\Http\Resources\RecipeDetailResource;
 use App\Http\Resources\RecipeResource;
 use DB;
@@ -10,6 +11,8 @@ use Exception;
 use App\Models\Recipe;
 use Illuminate\Support\Facades\Image;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class RecipeController extends Controller
 {
@@ -101,7 +104,7 @@ class RecipeController extends Controller
         ], 201);
     }
 
-    public function update(RecipeRequest $request)
+    public function update(RecipeUpdateRequest $request, Recipe $recipe)
     {
         $attributes = $request->validated();
 
@@ -112,7 +115,7 @@ class RecipeController extends Controller
 
             $defaultImage = $attributes['default_image'];
 
-            $ingredients = $attributes['ingredients']; // Создание ингредиента прям внутри этого запроса нужно?
+            $ingredients = $attributes['ingredients'];
 
             $instructions = $attributes['instructions'];
             unset(
@@ -122,36 +125,114 @@ class RecipeController extends Controller
                 $attributes['instructions']
             );
 
-            $recipe = Recipe::create($attributes);
+            $imageIds = [];
+
+            $recipe->update($attributes);
+
+            // Вычленяем id из массива images
+            foreach ($images as $index => $image) {
+                if (isset($image['id'])) {
+                    $imageIds[] = $image['id'];
+                }
+            }
+
+            $existingImages = $recipe->images()->whereIn('id', $imageIds)->get();
+
+            $imagesToDelete = $recipe->images()->whereNotIn('id', $imageIds)->get();
+
+            $filesToDelete = [];
+
+            foreach ($imagesToDelete as $image) {
+                $filesToDelete[] = $image->original_path;
+                $filesToDelete[] = $image->thumbnail_path;
+
+                $image->delete();
+            }
+
+            $resultImages = [];
+            $newFiles = []; 
 
             foreach ($images as $index => $image) {
-                $originalPath = $image->store("recipes/{$recipe->id}", 'public');
-                $thumbnailPath = Image::fromUpload($image)->resize(350, 200)->toWebp()->store("recipes/{$recipe->id}", 'public');
+                if (isset($image['file'])) {
+                    $file = $image['file'];
+                    $originalPath = $file->store("recipes/{$recipe->id}", 'public');
+                    $thumbnailPath = Image::fromUpload($file)->resize(350, 200)->toWebp()->store("recipes/{$recipe->id}", 'public');
 
-                $recipe->images()->create([
-                    'original_path' => '/storage/' . $originalPath,
-                    'thumbnail_path' => '/storage/' . $thumbnailPath,
-                    'default_image' => $index == $defaultImage,
-                ]);
+                    $newFiles[] = $originalPath; 
+                    $newFiles[] = $thumbnailPath; 
+
+                    $newImage = $recipe->images()->create([
+                        'original_path' => '/storage' . $originalPath,
+                        'thumbnail_path' => '/storage' . $thumbnailPath,
+                        'default_image' => false,
+                    ]);
+
+                    $resultImages[$index] = $newImage;
+                }
             }
 
-            $ingredientsData = [];
-            foreach ($ingredients as $ingredient) {
-                $ingredientsData[$ingredient['id']] = ['quantity' => $ingredient['quantity']];
+            foreach ($images as $index => $image) {
+                if (isset($image['id'])) {
+                    $resultImages[$index] = $existingImages
+                        ->firstWhere('id', $image['id']);
+                }
             }
 
-            $recipe->ingredients()->attach($ingredientsData);
+            $defaultImage = $resultImages[$defaultImage];
 
-            $recipe->instructions()->createMany($instructions);
+            $recipe->images()->update([
+                'default_image' => false,
+            ]);
+
+            $defaultImage->update([
+                'default_image' => true,
+            ]);
+
+                $ingredientsData = [];
+                foreach ($ingredients as $ingredient) {
+                    $ingredientsData[$ingredient['id']] = ['quantity' => $ingredient['quantity']];
+                }
+
+                $recipe->ingredients()->sync($ingredientsData);
+
+                $instructionIds = [];
+
+                foreach ($instructions as $instruction) {
+                    if (isset($instruction['id'])) {
+                        $instructionIds[] = $instruction['id'];
+                    }
+                }
+
+                $recipe->instructions()
+                    ->whereNotIn('id', $instructionIds)
+                    ->delete();
+
+                foreach ($instructions as $instruction) {
+                    if (isset($instruction['id'])) {
+                        $recipe->instructions()
+                            ->where('id', $instruction['id'])
+                            ->update([
+                                'title' => $instruction['title'],
+                                'description' => $instruction['description'],
+                            ]);
+                    } else {
+                        $recipe->instructions()->create($instruction);
+                    }
+                }
 
             DB::commit();
-        } catch (Exception $exception) {
+        } catch (Throwable $exception) {
             DB::rollBack();
+
+            Storage::disk('public')->delete($newFiles);
+
             throw $exception;
         }
+        
+        Storage::disk('public')->delete($filesToDelete);
 
         return response()->json([
-            'message' => 'Recipe successfully created' 
+            'message' => 'Recipe successfully created'
         ], 201);
     }
 

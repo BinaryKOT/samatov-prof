@@ -30,7 +30,7 @@ class RecipeRequest extends FormRequest
             'description' => ['required', 'string', 'min:50', 'max:250'],
             'cooking_time' => ['required', 'integer'],
             'difficulty' => ['required', Rule::enum(RecipeDifficult::class)],
-            'category_id' => ['required', 'exists:categories,id'], // возможно здесь надо сделать unset
+            'category_id' => ['required', 'exists:categories,id'],
             'price' => ['gt:100'],
 
             'images' => ['required', 'array', 'min:2'],

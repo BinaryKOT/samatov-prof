@@ -17,4 +17,5 @@ Route::group(['prefix' => 'admin'], function () {
     Route::post('/instructions', [InstructionController::class, 'store']);
     Route::get('/recipes', [RecipeController::class, 'index']);
     Route::get('/recipes/{id}', [RecipeController::class, 'show']);
+    Route::put('/recipes/{recipe}', [RecipeController::class, 'update']);
 });
