@@ -16,4 +16,28 @@ class InstructionController extends Controller
 
         Instruction::create($attributes);
     }
+
+    public function delete(Instruction $instruction)
+    {
+        $instruction->delete();
+    }
+
+    public function index()
+    {
+        $instructions = Instruction::all();
+
+        return response()->json([
+            'data' => $instructions
+        ]);
+    }
+
+    public function update(Instruction $instruction, Request $request)
+    {
+        $attributes = $request->validate([
+            'title' => ['required', 'string', 'max:40'],
+            'description' => ['required', 'string', 'max:255'],
+        ]);
+
+        $instruction->update($attributes);
+    }
 }
