@@ -26,7 +26,7 @@ class RecipeResource extends JsonResource
                 'title' => $this->category->title,
             ],
             'default_image' => $this->defaultImage->thumbnail_path,
-            'formatted_time' => $this->formatted_time,
+            'formatted_time' => $this->cooking_time,
             'created_at' => $this->created_at,
         ];
     }

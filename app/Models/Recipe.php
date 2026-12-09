@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterval;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -34,50 +35,11 @@ class Recipe extends Model
         return $this->hasOne(Image::class, 'recipe_id', 'id')->where('default_image', true);
     }
 
-    protected function formattedTime(): Attribute
+    protected function cookingTime(): Attribute
     {
-        return Attribute::get(function () {
-            $minutes = $this->cooking_time % 60;
-            $hours = intdiv($this->cooking_time, 60);
-
-            if ($hours === 0) {
-                return "{$minutes} " . $this->pluralize($minutes, [
-                    'минута',
-                    'минуты',
-                    'минут',
-                ]);
-            }
-
-            $result = $hours . ' ' . $this->pluralize($hours, [
-                'час',
-                'часа',
-                'часов',
-            ]);
-
-            if ($minutes > 0) {
-                $result .= ' ' . $minutes . ' ' . $this->pluralize($minutes, [
-                    'минута',
-                    'минуты',
-                    'минут',
-                ]);
-            }
-
-            return $result;
-        });
-    }
-
-    private function pluralize(int $number, array $forms): string
-    {
-        $number %= 100;
-
-        if ($number >= 11 && $number <= 14) {
-            return $forms[2];
-        }
-
-        return match ($number % 10) {
-            1 => $forms[0],
-            2, 3, 4 => $forms[1],
-            default => $forms[2],
-        };
+        return Attribute::make(
+            get: fn ($value) => CarbonInterval::minutes($value)
+            ->cascade()->forHumans()
+        );
     }
 }

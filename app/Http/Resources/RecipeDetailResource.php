@@ -44,7 +44,7 @@ class RecipeDetailResource extends JsonResource
                 'title' => $instruction->title,
                 'description' => $instruction->description,
             ]),
-            'formatted_time' => $this->formatted_time,
+            'formatted_time' => $this->cooking_time,
             'created_at' => $this->created_at,
         ];
     }
